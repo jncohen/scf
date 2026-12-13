@@ -7,6 +7,7 @@ MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/
 version](https://img.shields.io/badge/R-%3E%3D%203.6-blue.svg)](https://CRAN.R-project.org/)
 [![Lifecycle:
 stable](https://img.shields.io/badge/lifecycle-stable-blue.svg)](https://lifecycle.r-lib.org/articles/stages.html)
+[![R-CMD-check](https://github.com/jncohen/scf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jncohen/scf/actions/workflows/R-CMD-check.yaml)
 [![CRAN
 status](https://www.r-pkg.org/badges/version/scf)](https://CRAN.R-project.org/package=scf)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23483032.svg)](https://doi.org/10.5281/zenodo.23483032)
