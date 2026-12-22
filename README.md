@@ -262,12 +262,12 @@ scf2022 <- scf_update(scf2022,
   log_income = log(income + 1)
 )
 
-# Apply implicate-specific transformations (e.g., implicate-specific ranks)
-scf2022 <- scf_update_by_implicate(scf2022, function(df) {
-  threshold <- quantile(df$networth, probs = 0.90, na.rm = TRUE)
-  df$top10nw <- df$networth >= threshold
-  df
-})
+# Flag the top 10% by net worth, using weighted cutoffs within each implicate
+scf2022 <- scf_pctile_sum(scf2022, ~networth,
+                          probs = c(0, 0.9, 1),
+                          labels = c("bottom90", "top10"),
+                          varname = "top10nw",
+                          stat = "none")
 
 # Subset to working-age households with positive net worth
 scf_sub <- scf_subset(scf2022, age >= 25 & age < 65 & networth > 0)
