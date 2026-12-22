@@ -1,0 +1,3 @@
+#>   group proportion
+#>    Male      0.712
+#>  Female      0.519

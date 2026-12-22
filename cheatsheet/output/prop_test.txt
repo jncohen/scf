@@ -1,0 +1,5 @@
+#>  estimate std.error t.value p.value
+#>    0.1929    0.0138 14.0209 < 1e-04
+#>   group proportion
+#>    Male     0.7119
+#>  Female     0.5190

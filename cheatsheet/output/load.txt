@@ -1,0 +1,7 @@
+#> SCF Multiply-Imputed Survey Object
+#> ----------------------------------
+#> Year:           2025
+#> Households (N): 134,963,687
+#> Implicates:     5
+#> Replicate weights per implicate: 999 
+#> Dollar year:    2025

@@ -1,0 +1,5 @@
+#>    category proportion se_proportion
+#>       No HS   8.481167     0.3851784
+#>      HS/GED  24.407002     0.8079537
+#>  Some coll.  26.043933     0.6497682
+#>         BA+  41.067899     0.8538583

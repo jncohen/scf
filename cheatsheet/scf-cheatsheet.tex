@@ -1,0 +1,600 @@
+% scf-cheatsheet.tex -- two-page cheat sheet for the scf R package
+% Build with build.R, which runs every example first. Compile: xelatex (twice).
+\documentclass{article}
+\usepackage[letterpaper, landscape, margin=0.28in, top=0.24in, bottom=0.22in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tabularx, booktabs, array, colortbl}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{amssymb}
+\usepackage{ragged2e}
+
+% ---- Fonts (bundled; SIL Open Font License) --------------------------------
+\setmainfont{FiraSans}[Path=fonts/, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\newfontfamily\heavy{FiraSans}[Path=fonts/, Extension=.ttf, UprightFont=*-ExtraBold]
+\newfontfamily\lightf{FiraSans}[Path=fonts/, Extension=.ttf, UprightFont=*-Light]
+\newfontfamily\medium{FiraSans}[Path=fonts/, Extension=.ttf, UprightFont=*-Medium]
+\setmonofont{FiraMono}[Path=fonts/, Extension=.ttf,
+  UprightFont=*-Regular, BoldFont=*-Bold, Scale=0.92]
+
+\input{output/values.tex}
+
+% ---- Colors: Okabe-Ito hues, darkened for 4.5:1 contrast with white -------
+\definecolor{ink}{HTML}{1F2328}
+\definecolor{muted}{HTML}{5B6270}
+\definecolor{hair}{HTML}{D5DAE1}
+\definecolor{paper}{HTML}{F4F6F8}
+\definecolor{cSetup}{HTML}{0068A3}   % blue
+\definecolor{cPrep}{HTML}{00775C}    % bluish green
+\definecolor{cDesc}{HTML}{8E3F75}    % reddish purple
+\definecolor{cPlot}{HTML}{B14B00}    % vermillion
+\definecolor{cTest}{HTML}{8A5A00}    % orange
+\definecolor{cModel}{HTML}{34495E}   % slate
+\definecolor{cRef}{HTML}{4A4F57}     % gray
+\colorlet{fn}{cSetup}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagestyle{empty}
+\renewcommand{\normalsize}{\fontsize{7.5}{9.1}\selectfont}
+\normalsize
+
+% ---- Code and output listings ----------------------------------------------
+\lstdefinestyle{rcode}{
+  basicstyle=\ttfamily\fontsize{6.8}{8.3}\selectfont\color{ink},
+  keywordstyle=\bfseries\color{fn},
+  commentstyle=\color{muted}\fontsize{6.5}{8.3}\selectfont,
+  stringstyle=\color{ink},
+  columns=fullflexible, keepspaces=true, showstringspaces=false,
+  upquote=true, breaklines=true, breakindent=1.2em,
+  postbreak=\mbox{\textcolor{muted}{$\hookrightarrow$}\space},
+  aboveskip=1.6pt, belowskip=1.6pt, xleftmargin=0pt,
+  escapeinside={(*}{*)},
+  literate={~}{{\raisebox{0.4ex}{\texttt{\char`\~}}}}1 {<-}{{<-}}2}
+\lstdefinelanguage{scfR}{alsoletter={._}, sensitive=true,
+  morecomment=[l]{\#}, morestring=[b]",
+  keywords={scf_download,scf_load,scf_update,scf_update_by_implicate,
+  scf_subset,scf_design,scf_real,scf_nominal,scf_freq,scf_xtab,scf_mean,
+  scf_median,scf_percentile,scf_ratio,scf_pctile_sum,scf_corr,scf_ttest,
+  scf_prop_test,scf_MIcombine,scf_ols,scf_glm,scf_logit,scf_quantreg,
+  scf_plot_dist,scf_plot_dbar,scf_plot_bbar,scf_plot_cbar,scf_plot_smooth,
+  scf_plot_hist,scf_plot_hex,scf_theme,scf_activate_theme,scf_regtable,
+  scf_implicates,SE,confint,coef,vcov,predict,AIC,residuals,library,
+  install.packages,vignette,names,factor,log,pmax,citation}}
+\lstset{language=scfR, style=rcode}
+\lstdefinestyle{rout}{
+  basicstyle=\ttfamily\fontsize{6.0}{7.0}\selectfont\color{muted},
+  columns=fixed, basewidth=0.53em, keepspaces=true, language={},
+  backgroundcolor=\color{paper}, frame=none,
+  aboveskip=1.2pt, belowskip=2.2pt, xleftmargin=2pt, framexleftmargin=2pt,
+  framextopmargin=1.5pt, framexbottommargin=1.5pt, keywords={}}
+\newcommand{\out}[1]{\lstinputlisting[style=rout]{output/#1}}
+
+\newcommand{\fn}[1]{\texttt{\bfseries\color{fn}#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\opt}[1]{\mbox{\texttt{\color{ink}#1}}}
+\newcommand{\note}[1]{{\color{muted}\fontsize{6.8}{8.2}\selectfont #1\par}}
+
+% ---- Section boxes ----------------------------------------------------------
+\newtcolorbox{scfbox}[2]{enhanced, breakable=false,
+  colback=white, colframe=#1, boxrule=0pt, toprule=0pt,
+  leftrule=0pt, rightrule=0pt, bottomrule=0pt, arc=0pt, outer arc=0pt,
+  left=0pt, right=0pt, top=2.5pt, bottom=0pt, boxsep=0pt,
+  before upper={\colorlet{fn}{#1}\RaggedRight},
+  title={\heavy\fontsize{9.6}{11}\selectfont\MakeUppercase{#2}},
+  coltitle=white, colbacktitle=#1, toptitle=2.2pt, bottomtitle=1.8pt,
+  lefttitle=4pt, before skip=0pt, after skip=5pt}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\medium\fontsize{7.9}{9.4}\selectfont\color{fn}#1\par}
+  \nointerlineskip\vspace{1.2pt}{\color{fn}\hrule height 0.4pt}\vspace{1.6pt}}
+
+\setlist[itemize]{leftmargin=7pt, itemsep=0.6pt, topsep=1pt, parsep=0pt,
+  label={\color{fn}\raisebox{0.2ex}{\scalebox{0.7}{$\blacktriangleright$}}}}
+
+\newcommand{\header}[3]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[cSetup] (current page.north west) rectangle ([yshift=-0.62in]current page.north east);
+  \end{tikzpicture}%
+  \vspace*{-0.07in}%
+  \begin{minipage}[c]{0.78\linewidth}\color{white}
+    {\heavy\fontsize{20}{22}\selectfont #1}\hspace{8pt}{\lightf\fontsize{13}{15}\selectfont #2}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.21\linewidth}\raggedleft\color{white}\fontsize{7.2}{8.6}\selectfont
+    #3
+  \end{minipage}\par\vspace{0.2in}}
+
+\newcommand{\footer}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, inner sep=0pt, xshift=0.28in, yshift=0.10in,
+      font=\fontsize{6}{7}\selectfont, text=muted] at (current page.south west)
+      {Joseph N. Cohen \textbullet{} CUNY Queens College \textbullet{}
+       \href{https://jncohen.commons.gc.cuny.edu}{jncohen.commons.gc.cuny.edu}
+       \textbullet{} License: CC BY 4.0 \textbullet{} Learn more: \texttt{vignette("SCF-guide", package = "scf")}};
+    \node[anchor=south east, inner sep=0pt, xshift=-0.28in, yshift=0.10in,
+      font=\fontsize{6}{7}\selectfont, text=muted] at (current page.south east)
+      {scf \scfVersion{} \textbullet{} \scfYear{} SCF \textbullet{} Updated \scfBuildDate};
+  \end{tikzpicture}}
+
+\newlength{\colw}\newlength{\gut}
+\AtBeginDocument{\setlength{\colw}{0.2405\textwidth}%
+  \setlength{\gut}{\dimexpr(\textwidth-4\colw)/3\relax}}
+\newcommand{\nextcol}{\end{minipage}\hspace{\gut}\begin{minipage}[t]{\colw}\vspace{0pt}}
+
+\begin{document}
+% =============================================================================
+% PAGE 1  --  Get the data, prepare it, describe it
+% =============================================================================
+\header{Survey of Consumer Finances with scf}{:: Cheat Sheet}%
+  {\texttt{install.packages("scf")}\\ CRAN \textbullet{} \href{https://github.com/jncohen/scf}{github.com/jncohen/scf}}
+\footer
+\noindent\begin{minipage}[t]{\colw}\vspace{0pt}
+% ------------------------------------------------------------------ column 1
+\begin{scfbox}{cSetup}{The SCF in brief}
+The Federal Reserve's \textbf{Survey of Consumer Finances} measures U.S.\
+households' wealth, debt, and income every three years: 13 public waves,
+1989--\scfYear. The \scfYear{} wave has \textbf{\scfNresp{} respondent
+households} that stand for about \textbf{\scfNhh{} million}.
+\begin{itemize}
+  \item \textbf{Unit = household}: the person or couple at the economic
+    center of a home, plus everyone who depends on them. The Fed calls
+    it a “family.”
+  \item \textbf{5 implicates}: the Fed fills in missing answers five
+    times. Every estimate is run in each copy and pooled.
+  \item \textbf{999 replicate weights} per implicate give the standard
+    errors.
+\end{itemize}
+\vspace{3pt}
+\begin{tikzpicture}[x=1pt, y=1pt, font=\fontsize{6}{7}\selectfont,
+  imp/.style={draw=cSetup, fill=cSetup!8, minimum width=20pt, minimum height=22pt,
+    inner sep=0pt, align=center, font=\fontsize{5}{5.6}\selectfont}]
+  \node[draw=cSetup, line width=0.7pt, rounded corners=2pt, minimum width=\colw-1pt,
+    minimum height=58pt, anchor=north west] (box) at (0,0) {};
+  \node[anchor=north west, font=\ttfamily\bfseries\fontsize{6.6}{7.5}\selectfont, text=cSetup]
+    at (3,-3) {scf25 \textcolor{muted}{\mdseries\fontsize{6}{7}\selectfont an scf\_mi\_survey object}};
+  \node[anchor=north west, font=\ttfamily\fontsize{5.8}{6.8}\selectfont, text=muted]
+    at (3,-14) {\$mi\_design: 5 implicates};
+  \foreach \i in {1,...,5} {
+    \node[imp] (i\i) at (-10+\i*23, -38) {\textbf{\fontsize{6.5}{7}\selectfont\i}\\data +\\weights};
+  }
+  \node[anchor=west, align=left, font=\ttfamily\fontsize{5.8}{7.2}\selectfont, text=muted]
+    at (124,-38) {\$year\\\$n\_households\\\$dollar\_year};
+\end{tikzpicture}
+
+\vspace{2pt}
+\note{Do not use \code{mean()}, \code{lm()}, or \code{table()} on the raw
+data: they ignore the weights and the implicates. Use the \code{scf\_}
+functions, which handle both.}
+\end{scfbox}
+
+\begin{scfbox}{cSetup}{Install and load}
+\begin{lstlisting}
+install.packages("scf")      # once
+library(scf)                 # every session
+scf_download(2025)           # once (~150 MB)
+scf25 <- scf_load(2025)      # load one wave
+scf25
+\end{lstlisting}
+\out{load.txt}
+\begin{lstlisting}
+# Data in another folder:
+scf_load(2025, data_directory = "~/scf")
+# Several waves: a list with one object per wave.
+# Each wave needs about 1.3 GB of memory.
+waves <- scf_load(2022, 2025)
+waves[["2025"]]               # one wave
+\end{lstlisting}
+\note{Dollar amounts in the Fed’s summary variables (\code{networth},
+\code{income}\ldots) are in \scfDollarYr{} dollars in every wave.
+\code{income} is for the calendar year before the survey.}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{The workflow}
+\newcommand{\step}[3]{\tikz[baseline=(t.base)]\node[fill=#1, text=white, font=\medium\fontsize{6.8}{8}\selectfont,
+  inner xsep=3pt, inner ysep=1.6pt, rounded corners=1pt, minimum width=58pt](t){#2};\hspace{4pt}#3\par\vspace{1.6pt}}
+\step{cSetup}{1 Load}{\code{scf\_download()}, \code{scf\_load()}}
+\step{cPrep}{2 Prepare}{\code{scf\_update()}, \code{scf\_subset()}}
+\step{cDesc}{3 Describe}{\code{scf\_freq()}, \code{scf\_median()}\ldots}
+\step{cPlot}{4 Visualize}{\code{scf\_plot\_*()}}
+\step{cTest}{5 Test}{\code{scf\_ttest()}, \code{scf\_prop\_test()}}
+\step{cModel}{6 Model, report}{\code{scf\_ols()}, \code{scf\_regtable()}}
+\vspace{-1.6pt}
+\end{scfbox}
+
+% ------------------------------------------------------------------ column 2
+\nextcol
+\begin{scfbox}{cPrep}{Name variables with a formula}
+Every \code{scf\_} function names its variables with a tilde (\code{\char`\~}).
+\vspace{1pt}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\fontsize{6.5}{8}\selectfont}l X@{}}
+\char`\~networth          & one variable \\
+by = \char`\~educ          & estimate for each group \\
+\char`\~I(age >= 65)       & a yes/no condition \\
+\char`\~log(income + 1)    & a transformed variable \\
+y \char`\~{} x1 + x2      & a model: outcome \char`\~{} predictors \\
+\end{tabularx}
+\end{scfbox}
+
+\begin{scfbox}{cPrep}{Prepare your data}
+\sub{Create variables in all five implicates}
+\fn{scf\_update}\code{()} works like \code{dplyr::mutate()}. SCF categories
+are stored as numbers, so give them labels first:
+\begin{lstlisting}
+scf25 <- scf_update(scf25,
+  educ  = factor(edcl, 1:4,
+    c("No HS", "HS/GED", "Some coll.", "BA+")),
+  race  = factor(racecl4, 1:4,
+    c("White", "Black", "Hispanic", "Other")),
+  sex   = factor(hhsex, 1:2,
+    c("Male", "Female")),
+  owner = hhouses == 1,           # owns home
+  rich  = networth >= 1e6,
+  log_inc = log(pmax(income, 1)), # avoid log(0)
+  log_nw  = log(pmax(networth, 1)))
+\end{lstlisting}
+\note{Every example on this sheet uses these variables.}
+
+\sub{Keep a subgroup}
+\begin{lstlisting}
+seniors <- scf_subset(scf25, age >= 65)
+\end{lstlisting}
+\note{Subset to study \emph{one} group. To \emph{compare} groups, keep
+everyone and use \opt{by =} instead.}
+
+\sub{Calculations within each implicate}
+\begin{lstlisting}
+scf25 <- scf_update_by_implicate(scf25,
+  function(df) {
+    df$nw_rank <- rank(df$networth) / nrow(df)
+    df
+  })
+\end{lstlisting}
+\note{Use for ranks, cutoffs, or z-scores that depend on each
+implicate's own distribution.}
+
+\sub{Percentile groups}
+\begin{lstlisting}
+scf25 <- scf_pctile_sum(scf25, ~networth,
+  probs = c(0, .5, .9, 1),
+  labels = c("Bottom 50", "50-90", "Top 10"),
+  stat = "none")    # adds networth_pctile
+\end{lstlisting}
+
+\sub{Real and nominal dollars}
+\begin{lstlisting}
+scf16 <- scf_load(2016)
+scf16 <- scf_real(scf16, ~x3915) # x3915_real
+scf_nominal(scf_mean(scf16, ~income)) # 2016 $
+\end{lstlisting}
+\note{List all variables:\\ \code{names(scf25\$mi\_design[[1]]\$variables)}}
+\end{scfbox}
+
+% ------------------------------------------------------------------ column 3
+\nextcol
+\begin{scfbox}{cDesc}{Describe categories}
+\begin{lstlisting}
+scf_freq(scf25, ~educ)  # % of households
+\end{lstlisting}
+\out{freq.txt}
+\begin{lstlisting}
+scf_freq(scf25, ~educ, by = ~race)
+scf_xtab(scf25, ~educ, ~owner, scale = "row")
+\end{lstlisting}
+\out{xtab.txt}
+\note{\opt{scale}: \code{"cell"} (default), \code{"row"}, or \code{"col"}
+percentages.}
+\end{scfbox}
+
+\begin{scfbox}{cDesc}{Describe amounts}
+\sub{Means, medians, percentiles}
+\begin{lstlisting}
+scf_mean(scf25, ~income)       # (*\scfMeanInc*)
+scf_median(scf25, ~networth, by = ~educ)
+\end{lstlisting}
+\out{median.txt}
+\begin{lstlisting}
+# 90th percentile: (*\scfPninety*)
+scf_percentile(scf25, ~networth, q = 0.9)
+scf_median(scf25, ~networth, method = "stack")
+\end{lstlisting}
+\note{Medians are far below means in the SCF: wealth is highly
+skewed. \opt{method = "stack"} pools the implicates the way the Fed’s
+published tables do.}
+
+\sub{Ratio of totals}
+\begin{lstlisting}
+scf_ratio(scf25, ~debt, ~income)
+# total debt = (*\scfDebtInc*) x total income
+\end{lstlisting}
+\note{All households' debt divided by all households' income, not the
+average household's ratio. The Fed reports shares this way.}
+\sub{Correlation}
+\begin{lstlisting}
+scf_corr(scf25, ~log_inc, ~age)  # weighted r
+\end{lstlisting}
+
+\sub{Statistics by percentile group}
+\begin{lstlisting}
+scf_pctile_sum(scf25, ~networth,
+  probs = c(0, .5, .9, 1),
+  labels = c("Bottom 50", "50-90", "Top 10"))
+\end{lstlisting}
+\out{pctile_sum.txt}
+\note{Mean net worth by group. Set \opt{stat = "median"} or
+\opt{stat\_var = \char`\~income} to summarize something else.}
+\end{scfbox}
+
+% ------------------------------------------------------------------ column 4
+\nextcol
+\begin{scfbox}{cRef}{Key variables}
+{\fontsize{6.4}{7.6}\selectfont
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\bfseries\color{cRef}}l X@{}}
+\multicolumn{2}{@{}l}{\medium\color{cRef}Dollar amounts} \\[0.5pt]
+networth & Net worth: assets minus debts \\
+income   & Household income, year before survey \\
+asset, debt & Total assets; total debts \\
+homeeq   & Home equity \\[2pt]
+\multicolumn{2}{@{}l}{\medium\color{cRef}Reference person {\color{muted}\lightf (the Fed’s “head”)}} \\[0.5pt]
+age      & Age in years; \code{agecl}: 1 $<$35 \ldots{} 6 75+ \\
+hhsex    & Sex: 1 Male, 2 Female \\
+edcl     & Education: 1 No HS diploma, 2 HS/GED, 3 Some college, 4 BA or more \\
+racecl4  & Race and ethnicity: 1 White, 2 Black, 3 Hispanic, 4 Other or multiple \\
+married  & 1 Married or living with partner, 2 Neither \\
+lf       & Working: 1 Yes, 0 No \\
+kids     & Number of children in household \\[2pt]
+\multicolumn{2}{@{}l}{\medium\color{cRef}Ownership (1 = yes, 0 = no)} \\[0.5pt]
+hhouses  & Owns a home \\
+hstocks  & Owns stocks directly \\
+hretqliq & Has a retirement account \\
+hbus     & Owns a business \\
+own      & Owns a \emph{vehicle} (not a home) \\
+\end{tabularx}}
+\vspace{1pt}
+\note{Full definitions: the Fed’s SCF codebook and summary-variable
+macro, at \href{https://www.federalreserve.gov/econres/scfindex.htm}{federalreserve.gov/econres/scfindex.htm}.}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{Read the results}
+\begin{itemize}[label={\color{cRef}\raisebox{0.2ex}{\scalebox{0.7}{$\blacktriangleright$}}}]
+  \item \textbf{estimate}: the pooled estimate for all U.S.\ households
+    (or each group).
+  \item \textbf{se}: its standard error. It includes sampling error
+    \emph{and} disagreement among the five implicates.
+  \item \textbf{n}: respondents behind the estimate. \code{scf} warns
+    when a group has 10 or fewer.
+  \item \code{scf\_freq()} reports \textbf{percents}, not proportions.
+\end{itemize}
+\sub{See the five implicates}
+\begin{lstlisting}
+scf_implicates(scf_median(scf25, ~networth),
+               long = TRUE)
+\end{lstlisting}
+\out{implicates.txt}
+\note{Close agreement means the imputations add little uncertainty.}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{Common mistakes}
+\begin{itemize}[label={\color{cRef}\raisebox{0.2ex}{\scalebox{0.7}{$\blacktriangleright$}}}]
+  \item Using \code{own} for homeownership. It means owning a
+    \emph{vehicle}; use \code{hhouses}.
+  \item Treating the respondents as a simple random sample. The SCF
+    oversamples the wealthy, so unweighted counts mislead.
+  \item Taking \code{log()} of zero or negative wealth. Floor it first,
+    as with \code{log\_nw} above.
+  \item Reporting a mean of wealth without the median.
+  \item Comparing raw \code{x} variables across years without
+    \code{scf\_real()}.
+\end{itemize}
+\end{scfbox}
+\end{minipage}
+
+\newpage
+% =============================================================================
+% PAGE 2  --  Visualize, test, model, report
+% =============================================================================
+\header{Survey of Consumer Finances with scf}{:: Plot, Test, Model}%
+  {Examples use \texttt{scf25} as prepared\\ on the front of this sheet}
+\footer
+\noindent\begin{minipage}[t]{\dimexpr2\colw+\gut\relax}\vspace{0pt}
+% ------------------------------------------------------------- columns 1-2
+\begin{scfbox}{cPlot}{Visualize}
+\setlength{\tabcolsep}{0pt}
+\newlength{\pw}\setlength{\pw}{\dimexpr0.5\linewidth-4pt\relax}
+\newcommand{\pcode}[1]{\vspace{1pt}{\ttfamily\fontsize{6.3}{7.6}\selectfont #1}\par\vspace{1.5pt}}
+\newcommand{\pnote}[1]{\par\vspace{0.5pt}\note{#1}}
+\begin{minipage}[t]{\pw}
+\sub{One category: bar chart}
+\pcode{\fn{scf\_plot\_dbar}(scf25, \char`\~educ)}
+\includegraphics[width=\linewidth]{figures/dbar.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{\pw}
+\sub{Two categories: stacked bars}
+\pcode{\fn{scf\_plot\_bbar}(scf25, \char`\~educ, \char`\~owner, percent\_by = "row", fill\_colors = c("grey75", "\#0072B2"))}
+\includegraphics[width=\linewidth]{figures/bbar.pdf}
+\end{minipage}
+
+\vspace{3pt}
+\begin{minipage}[t]{\pw}
+\sub{Amount by group: bars}
+\pcode{\fn{scf\_plot\_cbar}(scf25, \char`\~networth, \char`\~race, stat = "median")}
+\includegraphics[width=\linewidth]{figures/cbar.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{\pw}
+\sub{Binned distribution}
+\pcode{\fn{scf\_plot\_dist}(scf25, \char`\~age, bins = 8)}
+\includegraphics[width=\linewidth]{figures/dist.pdf}
+\end{minipage}
+
+\vspace{3pt}
+\begin{minipage}[t]{\pw}
+\sub{Histogram}
+\pcode{\fn{scf\_plot\_hist}(scf25, \char`\~income, bins = 40, xlim = c(0, 4e5))}
+\includegraphics[width=\linewidth]{figures/hist.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{\pw}
+\sub{Smoothed distribution}
+\pcode{\fn{scf\_plot\_smooth}(scf25, \char`\~networth, xlim = c(0, 2e6), color = "\#0072B2")}
+\includegraphics[width=\linewidth]{figures/smooth.pdf}
+\end{minipage}
+
+\vspace{3pt}
+\begin{minipage}[t]{\pw}
+\sub{Two amounts: hexbin}
+\pcode{\fn{scf\_plot\_hex}(\fn{scf\_subset}(scf25, income > 0), \char`\~age, \char`\~log\_inc, bins = 30)}
+\includegraphics[width=\linewidth]{figures/hex.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{\pw}
+\sub{Style and save}
+Every plot function returns a \code{ggplot}, so you can add layers:
+\begin{lstlisting}
+p <- scf_plot_cbar(scf25, ~networth,
+       ~race, stat = "median",
+       title = "Median net worth, 2025")
+p + scale_y_continuous(labels =
+      scales::label_dollar())
+ggplot2::ggsave("nw_race.png", p)
+scf_activate_theme()  # scf_theme() for
+                      # all your ggplots
+\end{lstlisting}
+\note{All plots use the survey weights and pool the five implicates.
+Long right tails: set \opt{xlim} or plot logs.}
+\end{minipage}
+\end{scfbox}
+
+% ------------------------------------------------------------------ column 3
+\end{minipage}\hspace{\gut}\begin{minipage}[t]{\colw}\vspace{0pt}
+\begin{scfbox}{cTest}{Test hypotheses}
+\sub{Means: t-tests}
+\begin{lstlisting}
+scf_ttest(scf25, ~networth, mu = 250000)
+scf_ttest(scf25, ~networth, ~sex)
+\end{lstlisting}
+\note{Two groups: the estimate is the \emph{first} level minus the
+\emph{second} (here Male − Female = \code{\scfTtDiff}).}
+\sub{Proportions}
+\begin{lstlisting}
+scf_prop_test(scf25, ~owner, p = 0.6)
+scf_prop_test(scf25, ~owner, ~sex)
+\end{lstlisting}
+\out{prop_test.txt}
+\note{One-sided tests: \opt{alternative = "less"} or \code{"greater"}.
+Set the level with \opt{conf.level}.}
+\end{scfbox}
+
+\begin{scfbox}{cModel}{Fit models}
+\begin{lstlisting}
+# Linear (OLS)
+m1 <- scf_ols(scf25,
+        log_nw ~ age + log_inc + educ)
+# Logistic: odds ratios by default
+m2 <- scf_logit(scf25,
+        owner ~ age + log_inc + educ)
+scf_logit(scf25, owner ~ age, odds = FALSE)
+# Other GLMs: name the family
+scf_glm(scf25, kids ~ age + married,
+        family = poisson())
+# Quantile (median) regression
+scf_quantreg(scf25,
+  networth ~ age + educ, tau = 0.5)
+\end{lstlisting}
+\note{A factor such as \code{educ} is compared with its first level
+(No HS). Coefficients and SEs are pooled across the five implicates.
+\code{scf\_quantreg()} refits about 5,000 times; use \opt{se = "nid"}
+for a quick first look.}
+\end{scfbox}
+
+\begin{scfbox}{cModel}{Use model results}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\fontsize{6.5}{8}\selectfont}l X@{}}
+summary(m1)       & coefficient table \\
+coef(m1), SE(m1)  & estimates; standard errors \\
+confint(m1)       & 95\% confidence intervals \\
+predict(m1, newdata) & predictions for new cases \\
+vcov(m1), AIC(m1) & covariance matrix; AIC \\
+m1\$imps[[1]]      & the fit in implicate 1 \\
+\end{tabularx}
+\end{scfbox}
+
+% ------------------------------------------------------------------ column 4
+\nextcol
+\begin{scfbox}{cModel}{Report}
+\begin{lstlisting}
+scf_regtable(m1, m2,
+  model.names = c("OLS", "Logit (OR)"))
+\end{lstlisting}
+\out{regtable.txt}
+\begin{lstlisting}
+scf_regtable(m1, m2, output = "markdown")
+scf_regtable(m1, m2, output = "latex")
+scf_regtable(m1, m2, output = "csv",
+             file = "table1.csv")
+\end{lstlisting}
+\note{Stars: * p < .05, ** p < .01, *** p < .001. Standard
+errors in parentheses. Set decimals with \opt{digits}.}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{Under the hood}
+\begin{itemize}[label={\color{cRef}\raisebox{0.2ex}{\scalebox{0.7}{$\blacktriangleright$}}}]
+  \item \textbf{Standard errors.} \opt{variance = "fed"} (default)
+    follows the Fed; \opt{"rubin"} uses Rubin's rules. See
+    \code{?scf\_variance}.
+  \item \fn{scf\_MIcombine}\code{()} pools your own estimates
+    across implicates.
+  \item \fn{scf\_design}\code{()} builds an \code{scf\_mi\_survey} from
+    your own list of replicate-weight designs.
+  \item \fn{scf\_nominal}\code{()} and \fn{scf\_real}\code{()} stop on the
+    wrong kind of dollar variable unless \opt{force = TRUE}.
+\end{itemize}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{Which function?}
+{\fontsize{6.6}{7.9}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{2.5pt}%
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight}X >{\ttfamily\fontsize{6.2}{7.4}\selectfont\RaggedRight}p{0.335\linewidth} >{\ttfamily\fontsize{6.2}{7.4}\selectfont\RaggedRight}p{0.30\linewidth}@{}}
+\textbf{Outcome} & \textrm{\textbf{Describe/test}} & \textrm{\textbf{Model}} \\[1pt]
+\arrayrulecolor{hair}\hline
+Typical amount & scf\_median & scf\_quantreg \\
+Average amount & scf\_mean, scf\_ttest & scf\_ols \\
+Yes / no & scf\_prop\_test & scf\_logit \\
+Count             & scf\_mean & scf\_glm(poisson) \\
+Two categories & scf\_xtab & -- \\
+\end{tabularx}}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{A first analysis, start to finish}
+\begin{lstlisting}
+library(scf)
+scf25 <- scf_load(2025)
+scf25 <- scf_update(scf25,
+  educ = factor(edcl, 1:4,
+    c("No HS", "HS/GED", "Some coll.", "BA+")))
+scf_median(scf25, ~networth, by = ~educ)
+scf_plot_cbar(scf25, ~networth, ~educ,
+              stat = "median")
+\end{lstlisting}
+\end{scfbox}
+
+\begin{scfbox}{cRef}{Learn more}
+\begin{itemize}[label={\color{cRef}\raisebox{0.2ex}{\scalebox{0.7}{$\blacktriangleright$}}}]
+  \item \code{vignette("SCF-guide", package = "scf")}
+  \item \code{help(package = "scf")} \textbullet{} \code{?scf\_variance}
+  \item Cohen (2026), \emph{Analyzing the SCF with scf}:
+    \href{https://academicworks.cuny.edu/qc_pubs/695/}{academicworks.cuny.edu/qc\_pubs/695}
+  \item \href{https://github.com/jncohen/scf}{github.com/jncohen/scf}
+    \textbullet{} cite: \code{citation("scf")}
+\end{itemize}
+\end{scfbox}
+\end{minipage}
+\end{document}

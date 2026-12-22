@@ -28,3 +28,4 @@
 ^validation$
 ^CRAN-SUBMISSION$
 ^vignettes/rendered$
+^cheatsheet$

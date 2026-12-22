@@ -1,0 +1,5 @@
+#>                  owner: FALSE owner: TRUE
+#> educ: No HS             56.01       43.99
+#> educ: HS/GED            40.89       59.11
+#> educ: Some coll.        35.50       64.50
+#> educ: BA+               25.47       74.53
