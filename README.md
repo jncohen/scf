@@ -127,7 +127,7 @@ Install the released version from CRAN:
 install.packages("scf")
 ```
 
-This README describes version 1.2.0. Until it reaches CRAN, install it from
+This README describes version 1.2.0. To install the development version from
 GitHub:
 
 ``` r
